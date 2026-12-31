@@ -1,14 +1,12 @@
-import type { Metadata } from "next";
-import { Outfit } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
-
-const outfit = Outfit({ subsets: ["latin"], weight: ["400", "500", "700", "900"] });
+import { body, display } from "./lib/fonts";
 
 export const metadata: Metadata = {
-  title: "Aswin VB — Engineer · Athlete · Builder",
+  title: "Aswin VB, engineer and hybrid athlete",
   description:
-    "Senior Software Engineer, hybrid athlete (runner, HYROX, strength), and content creator. Building at the intersection of tech and performance.",
+    "Senior software engineer at Teleparty and hybrid athlete. Shipping AI products, racing HYROX, and training for a first marathon and Ironman 70.3 Da Nang.",
   icons: {
     icon: [
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
@@ -20,14 +18,16 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
+export const viewport: Viewport = { themeColor: "#050706" };
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={outfit.className} style={{ margin: 0, padding: 0, overflow: "hidden" }}>
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
+      <body>
         {children}
         <Analytics />
       </body>

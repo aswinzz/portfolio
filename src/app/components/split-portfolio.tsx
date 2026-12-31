@@ -1,152 +1,105 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import TechPanel from "./tech-panel";
-import FitnessPanel from "./fitness-panel";
+import AthletePanel from "./athlete-panel";
+import ParticleField from "./particle-field";
 
-const DIVIDER_PX = 3;
+const MIN = 24;
+const MAX = 76;
+const clamp = (value: number) => Math.max(MIN, Math.min(MAX, value));
+
+type Side = "tech" | "athlete";
 
 export default function SplitPortfolio() {
   const [split, setSplit] = useState(50);
-  const dragging = useRef(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [side, setSide] = useState<Side>("athlete");
   const [isMobile, setIsMobile] = useState(false);
-  const [mobileTab, setMobileTab] = useState<"tech" | "fitness">("tech");
+  const rootRef = useRef<HTMLElement>(null);
+  const techRef = useRef<HTMLDivElement>(null);
+  const athleteRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 768);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
+    const query = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
   }, []);
 
-  const clamp = (v: number) => Math.max(20, Math.min(80, v));
+  const moveTo = (clientX: number) => {
+    const rect = rootRef.current?.getBoundingClientRect();
+    if (rect) setSplit(clamp(((clientX - rect.left) / rect.width) * 100));
+  };
 
-  const onDividerMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    dragging.current = true;
-    document.body.style.cursor = "col-resize";
-    document.body.style.userSelect = "none";
-  }, []);
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    const next = {
+      ArrowLeft: split - 4,
+      ArrowRight: split + 4,
+      Home: MIN,
+      End: MAX,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setSplit(clamp(next));
+  };
 
-  const onDividerTouchStart = useCallback(() => {
-    dragging.current = true;
-  }, []);
+  const share = isMobile ? (side === "tech" ? 1 : 0) : split / 100;
 
-  useEffect(() => {
-    const onMove = (clientX: number) => {
-      if (!dragging.current || !containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      setSplit(clamp(((clientX - rect.left) / rect.width) * 100));
-    };
-
-    const onMouseMove = (e: MouseEvent) => onMove(e.clientX);
-    const onTouchMove = (e: TouchEvent) => onMove(e.touches[0].clientX);
-    const onUp = () => {
-      if (!dragging.current) return;
-      dragging.current = false;
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
-    };
-
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onUp);
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
-    window.addEventListener("touchend", onUp);
-    return () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onUp);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onUp);
-    };
-  }, []);
-
-  // Mobile: tab-based layout
-  if (isMobile) {
-    return (
-      <div className="flex flex-col h-screen w-full">
-        {/* Tab switcher */}
-        <div className="flex flex-shrink-0">
-          <button
-            onClick={() => setMobileTab("tech")}
-            className="flex-1 py-3 text-sm font-bold tracking-widest uppercase transition-all"
-            style={{
-              background: mobileTab === "tech" ? "#0d1117" : "#1a1a1a",
-              color: mobileTab === "tech" ? "#4ade80" : "#555",
-              borderBottom: mobileTab === "tech" ? "2px solid #4ade80" : "2px solid #222",
-            }}
-          >
-            &lt;/&gt; Tech
-          </button>
-          <button
-            onClick={() => setMobileTab("fitness")}
-            className="flex-1 py-3 text-sm font-bold tracking-widest uppercase transition-all"
-            style={{
-              background: mobileTab === "fitness" ? "#0a0500" : "#1a1a1a",
-              color: mobileTab === "fitness" ? "#f97316" : "#555",
-              borderBottom: mobileTab === "fitness" ? "2px solid #f97316" : "2px solid #222",
-            }}
-          >
-            ◉ Athlete
-          </button>
-        </div>
-
-        <div className={`flex-1 overflow-y-auto ${mobileTab === "tech" ? "tech-scroll" : "fitness-scroll"}`}>
-          {mobileTab === "tech" ? <TechPanel /> : <FitnessPanel />}
-        </div>
-      </div>
-    );
-  }
-
-  // Desktop: split layout
   return (
-    <div
-      ref={containerRef}
-      className="flex h-screen w-full overflow-hidden"
-      style={{ background: "#000" }}
+    <main
+      ref={rootRef}
+      className="split"
+      data-side={side}
+      style={{ "--split": `${split}%` } as CSSProperties}
     >
-      {/* Tech Panel */}
-      <div
-        className="h-full overflow-y-auto flex-shrink-0 tech-scroll"
-        style={{ width: `calc(${split}% - ${DIVIDER_PX / 2}px)` }}
-      >
+      <h1 className="sr-only">Aswin VB, software engineer and hybrid athlete</h1>
+      <ParticleField techRef={techRef} athleteRef={athleteRef} share={share} />
+
+      <div className="side-switch" role="group" aria-label="Choose a side">
+        <button type="button" aria-pressed={side === "tech"} onClick={() => setSide("tech")}>
+          Builder
+        </button>
+        <button type="button" aria-pressed={side === "athlete"} onClick={() => setSide("athlete")}>
+          Athlete
+        </button>
+      </div>
+
+      <div ref={techRef} className="panel panel-tech" id="tech-side">
         <TechPanel />
       </div>
 
-      {/* Divider */}
       <div
-        className="relative flex-shrink-0 cursor-col-resize group z-50"
-        style={{ width: `${DIVIDER_PX}px`, background: "#1a1a1a" }}
-        onMouseDown={onDividerMouseDown}
-        onTouchStart={onDividerTouchStart}
+        className="divider"
+        role="separator"
+        tabIndex={0}
+        aria-orientation="vertical"
+        aria-label="Resize the builder and athlete sides"
+        aria-controls="tech-side"
+        aria-valuemin={MIN}
+        aria-valuemax={MAX}
+        aria-valuenow={Math.round(split)}
+        onKeyDown={onKeyDown}
+        onDoubleClick={() => setSplit(50)}
+        onPointerDown={(event) => {
+          event.preventDefault();
+          event.currentTarget.focus({ preventScroll: true });
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) moveTo(event.clientX);
+        }}
       >
-        {/* Gradient line */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: "linear-gradient(to bottom, transparent, #4ade8044 30%, #f9731644 70%, transparent)",
-          }}
-        />
-        {/* Drag handle */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-          <div
-            className="w-7 h-7 rounded-full flex items-center justify-center shadow-xl transition-transform group-hover:scale-125"
-            style={{
-              background: "linear-gradient(135deg, #4ade80, #f97316)",
-              boxShadow: "0 0 12px #4ade8066, 0 0 12px #f9731666",
-            }}
-          >
-            <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
-              <path d="M3.5 1.5L1 5L3.5 8.5M8.5 1.5L11 5L8.5 8.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-        </div>
+        <span className="divider-grip">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="none" aria-hidden="true">
+            <path d="M6 1 1 6l5 5M12 1l5 5-5 5" stroke="currentColor" strokeWidth="2" />
+          </svg>
+        </span>
       </div>
 
-      {/* Fitness Panel */}
-      <div className="flex-1 h-full overflow-y-auto fitness-scroll">
-        <FitnessPanel />
+      <div ref={athleteRef} className="panel panel-athlete" id="athlete-side">
+        <AthletePanel />
       </div>
-    </div>
+    </main>
   );
 }
