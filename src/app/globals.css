@@ -394,53 +394,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  margin-top: 1.5rem;
-}
-
-.key span::before {
-  content: "";
-  display: inline-block;
-  width: 0.8rem;
-  height: 0.8rem;
-  margin-right: 0.5rem;
-  background: var(--accent);
-}
-
-.key .key-solo::before {
-  background: #7d4a30;
-}
-
-.stations li {
-  display: grid;
-  gap: 0.35rem 1.5rem;
-  padding: 0.6rem 0;
-}
-
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.45;
-}
-
-.bar::before {
-  content: "";
-  flex: none;
-  width: calc((100% - 3.25rem) * var(--bar));
-  height: 0.7rem;
-  background: var(--accent);
-}
-
-.bar-solo::before {
-  background: #7d4a30;
-}
-
 .sessions li + li {
   margin-top: 1.75rem;
 }
@@ -493,8 +446,7 @@ body {
     grid-template-columns: 13rem 1fr;
   }
 
-  .tools > div,
-  .stations li {
+  .tools > div {
     grid-template-columns: 11rem 1fr;
   }
 }

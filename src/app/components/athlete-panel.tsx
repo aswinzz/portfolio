@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import {
   SNAPSHOT_DATE,
   bests,
-  hyroxStations,
   races,
   sessions,
   targets,
@@ -16,9 +15,6 @@ const DAY_MS = 86_400_000;
 
 const formatDate = (iso: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options }).format(new Date(iso));
-
-const toSeconds = (time: string) =>
-  time.split(":").reduce((total, part) => total * 60 + Number(part), 0);
 
 /** The visitor's local date as YYYY-MM-DD, or null until the page has loaded. */
 function useToday() {
@@ -50,10 +46,6 @@ function Countdown({ next, today }: { next?: Race; today: string | null }) {
     </div>
   );
 }
-
-const slowestStation = Math.max(...hyroxStations.map((s) => toSeconds(s.solo)));
-const barWidth = (time: string) =>
-  ({ "--bar": toSeconds(time) / slowestStation }) as CSSProperties;
 
 export default function AthletePanel() {
   const today = useToday();
@@ -118,35 +110,6 @@ export default function AthletePanel() {
             );
           })}
         </ol>
-      </section>
-
-      <section className="block">
-        <h2>HYROX, station by station</h2>
-        <p className="intro">
-          Solo in Delhi against doubles in Mumbai, where a partner shares the work. Shorter is
-          faster.
-        </p>
-        <p className="key">
-          <span className="key-solo">Solo, 1:32:09</span>
-          <span className="key-doubles">Doubles, 1:26:29</span>
-        </p>
-        <ul className="stations">
-          {hyroxStations.map((s) => (
-            <li key={s.station}>
-              <h3>{s.station}</h3>
-              <div className="bars">
-                <p className="bar bar-solo" style={barWidth(s.solo)}>
-                  <span className="sr-only">Solo </span>
-                  {s.solo}
-                </p>
-                <p className="bar bar-doubles" style={barWidth(s.doubles)}>
-                  <span className="sr-only">Doubles </span>
-                  {s.doubles}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section className="block">

@@ -52,18 +52,6 @@ export const sessions = {
   ] as { sport: string; count: number; longest?: string }[],
 };
 
-/** HYROX station splits, in the order they are raced */
-export const hyroxStations = [
-  { station: "Ski erg", solo: "4:38", doubles: "4:26" },
-  { station: "Sled push", solo: "3:37", doubles: "2:23" },
-  { station: "Sled pull", solo: "5:35", doubles: "4:29" },
-  { station: "Burpee broad jump", solo: "6:23", doubles: "3:21" },
-  { station: "Row erg", solo: "5:17", doubles: "4:54" },
-  { station: "Farmers carry", solo: "1:49", doubles: "1:34" },
-  { station: "Sandbag lunge", solo: "5:48", doubles: "3:59" },
-  { station: "Wall balls", solo: "7:15", doubles: "4:15" },
-];
-
 export const targets = [
   "Finish a full marathon",
   "Finish an Ironman 70.3 on my own",
